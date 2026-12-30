@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniTrack — Exam & Assessment Tracker</title>
+  <!-- Tailwind CSS via CDN (No build step required for GitHub Pages) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          borderRadius: { DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', full: '0' },
+          boxShadow: { sm: 'none', lg: 'none', '2xl': 'none' },
+          colors: {
+            indigo: {50:'#fafafa',100:'#f2f2f2',200:'#e5e5e5',300:'#cfcfcf',400:'#8f8f8f',500:'#555555',600:'#111111',700:'#000000',800:'#262626',900:'#171717',950:'#0a0a0a'},
+            violet: {50:'#fafafa',100:'#f2f2f2',200:'#e5e5e5',300:'#cfcfcf',400:'#8f8f8f',500:'#555555',600:'#111111',700:'#000000',800:'#262626',900:'#171717',950:'#0a0a0a'},
+            emerald: {50:'#fafafa',100:'#f2f2f2',200:'#e5e5e5',300:'#cfcfcf',400:'#8f8f8f',500:'#555555',600:'#111111',700:'#000000',800:'#262626',900:'#171717',950:'#0a0a0a'},
+            slate: {50:'#fafafa',100:'#f2f2f2',200:'#e5e5e5',300:'#cfcfcf',400:'#8f8f8f',500:'#555555',600:'#111111',700:'#000000',800:'#262626',900:'#171717',950:'#0a0a0a'},
+            brand: {
+              50: '#ffffff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#111111',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle scrollbar & smooth transitions */
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .modal-backdrop { backdrop-filter: blur(6px); }
+    .card-hover { transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+    .card-hover:hover { transform: translateY(-2px); }
+    /* Toast animation */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: slideUp 0.2s ease-out forwards; }
+    /* Dark mode: flip solid black buttons and ticks to white */
+    .dark .bg-indigo-600, .dark .bg-emerald-600, .dark .peer:checked + span { background: #fafafa; border-color: #fafafa; color: #0a0a0a; }
+    .dark .bg-indigo-600 svg { color: #0a0a0a; }
+    /* Accents: cyan for actions, pink for ticks and highlights */
+    .bg-indigo-600, .bg-emerald-600, .dark .bg-indigo-600, .dark .bg-emerald-600 { background: #22d3ee; border-color: #22d3ee; color: #0a0a0a; }
+    .bg-indigo-600:hover, .bg-emerald-600:hover { background: #67e8f9; }
+    header .bg-indigo-600 svg, .dark .bg-indigo-600 svg { color: #0a0a0a; }
+    .peer:checked + span, .dark .peer:checked + span { background: #ec4899; border-color: #ec4899; color: #0a0a0a; }
+    header { border-bottom: 3px solid #22d3ee !important; }
+    #statCountdown { color: #db2777; }
+    .dark #statCountdown { color: #f472b6; }
+    article { border-top: 3px solid #ec4899 !important; }
+    input:focus, select:focus, textarea:focus { border-color: #22d3ee !important; box-shadow: 0 0 0 2px #22d3ee66 !important; }
+  </style>
+</head>
+<body class="bg-white text-neutral-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">UniTrack</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">University Exam & Assessment Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Theme Toggle -->
+        <button id="themeToggle" title="Toggle Dark/Light Mode"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+          </svg>
+        </button>
+
+        <!-- Primary Add Button -->
+        <button id="openAddBtn"
+          class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-600/25 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span><span class="hidden sm:inline">Add Assessment</span><span class="sm:hidden">Add</span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Dashboard Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Summary Statistics">
+      <!-- Total -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Assessments</span>
+          <span class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z" />
+            </svg>
+          </span>
+        </div>
+        <p id="statTotal" class="mt-3 text-3xl font-extrabold tracking-tight">0</p>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Saved locally in browser</p>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Upcoming</span>
+          <span class="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+            </svg>
+          </span>
+        </div>
+        <p id="statUpcoming" class="mt-3 text-3xl font-extrabold tracking-tight">0</p>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Pending exams & tasks</p>
+      </div>
+
+      <!-- Next Countdown -->
+      <div class="rounded-2xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-950/50 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Next Countdown</span>
+          <span class="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+          </span>
+        </div>
+        <p id="statCountdown" class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-indigo-700 dark:text-indigo-300">—</p>
+        <p id="statNextTitle" class="mt-1 text-xs text-slate-600 dark:text-slate-400 truncate">No upcoming assessments</p>
+      </div>
+
+      <!-- Completed -->
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Completed</span>
+          <span class="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+          </span>
+        </div>
+        <p id="statCompleted" class="mt-3 text-3xl font-extrabold tracking-tight">0</p>
+        <p id="statProgressText" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0% finished</p>
+      </div>
+    </section>
+
+    <!-- Controls Bar: Search, Filters & GitHub JSON Backup -->
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+        <!-- Search -->
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="Search by course code, name, or chapter..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition" />
+        </div>
+
+        <!-- Dropdown Filters -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="filterType" aria-label="Filter by assessment type"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500">
+            <option value="All">All Types</option>
+            <option value="Exam">Exam</option>
+            <option value="Midterm">Midterm</option>
+            <option value="Final">Final</option>
+            <option value="Quiz">Quiz</option>
+            <option value="Class Test">Class Test</option>
+            <option value="Assignment">Assignment</option>
+<option value="Term Project">Term Project</option>
+          </select>
+
+          <select id="filterStatus" aria-label="Filter by status"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500">
+            <option value="All">All Status</option>
+            <option value="Upcoming">Upcoming</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Backup & GitHub Sync Row -->
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Auto-saved to <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">localStorage</code> — export JSON to back up in your GitHub repo.</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="exportJsonBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Export JSON
+          </button>
+
+          <label for="importJsonInput"
+            class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+            </svg>
+            Import JSON
+          </label>
+          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+
+          <button id="resetDemoBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-700 dark:text-rose-400 text-xs font-medium transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            Reset / Clear Demo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assessments List -->
+    <section aria-label="Assessments Schedule">
+      <div id="assessmentsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Rendered dynamically by JavaScript -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 p-12 text-center">
+        <div class="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+          </svg>
+        </div>
+        <h3 class="text-base font-semibold">No assessments found</h3>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Try adjusting your search/filters or add a new exam, quiz, or class test.</p>
+        <button id="emptyAddBtn" class="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">
+          + Add Assessment
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Assessment Modal -->
+  <div id="assessmentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 id="modalTitle" class="text-lg font-bold tracking-tight">Add Assessment</h2>
+        <button id="closeModalBtn" type="button" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="assessmentForm" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="fieldId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="fieldType" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Type *</label>
+            <select id="fieldType" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500">
+              <option value="Exam">Exam</option>
+              <option value="Midterm">Midterm</option>
+              <option value="Final">Final</option>
+              <option value="Quiz">Quiz</option>
+              <option value="Class Test">Class Test</option>
+              <option value="Assignment">Assignment</option>
+<option value="Term Project">Term Project</option>
+            </select>
+          </div>
+
+          <div id="numberWrap" class="hidden sm:col-span-2 sm:order-last">
+            <label for="fieldNumber" id="numberLabel" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Quiz No.</label>
+            <select id="fieldNumber" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500">
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldStatus" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Status *</label>
+            <select id="fieldStatus" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500">
+              <option value="Upcoming">Upcoming</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldCourse" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Pick a course <span class="normal-case font-normal text-slate-400">(BBA, Spring 2027)</span></label>
+          <select id="fieldCourse" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500">
+            <option value="">Other / type it below</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-1">
+            <label for="fieldCode" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Course Code *</label>
+            <input id="fieldCode" type="text" required placeholder="e.g., ACN 1205"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="fieldName" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Course Name *</label>
+            <input id="fieldName" type="text" required placeholder="e.g., Financial Accounting I"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <fieldset id="chapterWrap" class="hidden" aria-describedby="chapterSummary">
+          <legend class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Chapters <span class="normal-case font-normal text-slate-400">(tick all that apply)</span></legend>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-2">
+            <div id="chapterGrid" class="grid grid-cols-7 gap-1.5"></div>
+            <button type="button" id="moreChaptersBtn" class="mt-2 w-full py-1.5 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10">Show chapters 29–50</button>
+          </div>
+          <p id="chapterSummary" aria-live="polite" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">No chapter ticked</p>
+        </fieldset>
+
+        <div>
+          <label for="fieldChapter" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"><span id="topicLabel">Chapter / Topic *</span></label>
+          <input id="fieldChapter" type="text" required placeholder="e.g., Ch. 4: Trees, Graphs & BFS/DFS"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="fieldDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Date *</label>
+            <input id="fieldDate" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="fieldTime" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"><span id="timeLabel">Start Time</span> *</label>
+            <input id="fieldTime" type="time" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="fieldDuration" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Duration <span class="normal-case font-normal text-slate-400">(optional)</span></label>
+            <input id="fieldDuration" type="text" placeholder="e.g., 90 mins"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldNotes" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Room / Notes <span class="normal-case font-normal text-slate-400">(optional)</span></label>
+          <textarea id="fieldNotes" rows="2" placeholder="e.g., Room 402, bring scientific calculator"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label for="fieldRemind" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Google Calendar reminder <span class="normal-case font-normal text-slate-400">(optional)</span></label>
+          <select id="fieldRemind" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500">
+            <option value="">No reminder</option>
+            <option value="1">1 day before</option>
+            <option value="2">2 days before</option>
+            <option value="3">3 days before</option>
+            <option value="4">4 days before</option>
+            <option value="5">5 days before</option>
+            <option value="6">6 days before</option>
+            <option value="7">7 days before</option>
+          </select>
+          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">After saving, Google Calendar opens. Tap <strong>Save</strong> there.</p>
+        </div>
+
+        <!-- Modal Footer Buttons -->
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" id="cancelModalBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm shadow-indigo-600/25 transition">
+            Save Assessment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No native alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-400">Are you sure?</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Share Modal -->
+  <div id="shareModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/60 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="shareTitle" class="text-lg font-bold">Share on WhatsApp</h2>
+        <button id="shareCloseBtn" type="button" class="px-3 py-1.5 rounded-lg text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Close</button>
+      </div>
+
+      <img id="sharePreview" alt="Preview of the share image" class="w-full rounded-xl border border-slate-200 dark:border-slate-700" />
+      <div class="flex flex-wrap gap-2">
+        <button id="shareImageBtn" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Share image</button>
+        <button id="downloadImageBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Download image</button>
+        <label class="cursor-pointer px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">
+          <span>Add / change logo</span>
+          <input id="logoInput" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <label for="shareText" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Text message (you can edit it)</label>
+        <textarea id="shareText" rows="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm"></textarea>
+        <div class="flex gap-2">
+          <button id="sendTextBtn" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Send text on WhatsApp</button>
+          <button id="copyTextBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'unitrack_assessments_v1';
+      const THEME_KEY = 'unitrack_theme_minimalio';
+
+      /**
+       * Generate an ISO YYYY-MM-DD date offset by a number of days from today
+       * so demo entries always look realistic and upcoming.
+       */
+      function getRelativeDate(offsetDays) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      /**
+       * Starter demo data loaded on first visit
+       */
+      function getDemoData() {
+        return [
+          {
+            id: crypto.randomUUID ? crypto.randomUUID() : 'demo-1',
+            type: 'Quiz',
+            courseCode: 'ECN 2111',
+            courseName: 'Microeconomics',
+            chapterNo: '3',
+            chapter: 'Supply, Demand & Market Equilibrium',
+            date: getRelativeDate(2),
+            time: '10:30',
+            duration: '30 mins',
+            notes: 'Room AB-402 • Bring calculator & blue pen',
+            status: 'Upcoming'
+          },
+          {
+            id: crypto.randomUUID ? crypto.randomUUID() : 'demo-2',
+            type: 'Midterm',
+            courseCode: 'BST 1308',
+            courseName: 'Business Statistics I',
+            chapter: 'Ch. 1–4: Data, Charts, Averages & Dispersion',
+            date: getRelativeDate(7),
+            time: '14:00',
+            duration: '90 mins',
+            notes: 'Auditorium Hall B • Closed book exam',
+            status: 'Upcoming'
+          },
+          {
+            id: crypto.randomUUID ? crypto.randomUUID() : 'demo-3',
+            type: 'Class Test',
+            courseCode: 'BMT 1103',
+            courseName: 'Business Mathematics I',
+            chapterNo: '2',
+            chapter: 'Equations & Functions',
+            date: getRelativeDate(-2),
+            time: '09:00',
+            duration: '45 mins',
+            notes: 'Room C-204 • Review sheet submitted',
+            status: 'Completed'
+          }
+        ];
+      }
+
+      // Badge color styles per assessment type
+      const TYPE_BADGES = {
+        'Exam':       'border-neutral-400 text-neutral-700 dark:border-neutral-600 dark:text-neutral-300',
+        'Midterm':    'border-neutral-400 text-neutral-700 dark:border-neutral-600 dark:text-neutral-300',
+        'Final':      'border-neutral-400 text-neutral-700 dark:border-neutral-600 dark:text-neutral-300',
+        'Quiz':       'border-neutral-400 text-neutral-700 dark:border-neutral-600 dark:text-neutral-300',
+        'Class Test': 'border-neutral-400 text-neutral-700 dark:border-neutral-600 dark:text-neutral-300',
+        'Term Project': 'border-neutral-400 text-neutral-700 dark:border-neutral-600 dark:text-neutral-300',
+        'Assignment': 'border-neutral-400 text-neutral-700 dark:border-neutral-600 dark:text-neutral-300'
+      };
+
+      // Application State
+      let assessments = [];
+      let pendingConfirmCallback = null;
+
+      // DOM References
+      const els = {
+        list: document.getElementById('assessmentsList'),
+        emptyState: document.getElementById('emptyState'),
+        statTotal: document.getElementById('statTotal'),
+        statUpcoming: document.getElementById('statUpcoming'),
+        statCountdown: document.getElementById('statCountdown'),
+        statNextTitle: document.getElementById('statNextTitle'),
+        statCompleted: document.getElementById('statCompleted'),
+        statProgressText: document.getElementById('statProgressText'),
+        searchInput: document.getElementById('searchInput'),
+        filterType: document.getElementById('filterType'),
+        filterStatus: document.getElementById('filterStatus'),
+        themeToggle: document.getElementById('themeToggle'),
+        openAddBtn: document.getElementById('openAddBtn'),
+        emptyAddBtn: document.getElementById('emptyAddBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        importJsonInput: document.getElementById('importJsonInput'),
+        resetDemoBtn: document.getElementById('resetDemoBtn'),
+        modal: document.getElementById('assessmentModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        cancelModalBtn: document.getElementById('cancelModalBtn'),
+        form: document.getElementById('assessmentForm'),
+        fieldId: document.getElementById('fieldId'),
+        fieldType: document.getElementById('fieldType'),
+        fieldStatus: document.getElementById('fieldStatus'),
+        fieldCode: document.getElementById('fieldCode'),
+        fieldName: document.getElementById('fieldName'),
+        fieldChapter: document.getElementById('fieldChapter'),
+        fieldDate: document.getElementById('fieldDate'),
+        fieldTime: document.getElementById('fieldTime'),
+        fieldDuration: document.getElementById('fieldDuration'),
+        fieldNotes: document.getElementById('fieldNotes'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // --- Theme Management ---
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        document.documentElement.classList.toggle('dark', saved === 'dark');
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      }
+
+      // --- Persistence ---
+      function loadAssessments() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              assessments = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load assessments:', err);
+        }
+        assessments = getDemoData();
+        saveAssessments();
+      }
+
+      function saveAssessments() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(assessments));
+        } catch (err) {
+          showToast('Storage error: could not save data.', 'error');
+        }
+      }
+
+      // --- Helpers ---
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str ?? '';
+        return div.innerHTML;
+      }
+
+      function getDateTimeObj(item) {
+        return new Date(`${item.date}T${item.time || '00:00'}:00`);
+      }
+
+      function formatDisplayDate(dateStr) {
+        if (!dateStr) return '';
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatDisplayTime(timeStr) {
+        if (!timeStr) return '';
+        const [h, m] = timeStr.split(':').map(Number);
+        const dt = new Date();
+        dt.setHours(h, m, 0);
+        return dt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      }
+
+      function formatCountdown(targetDate) {
+        const diffMs = targetDate.getTime() - Date.now();
+        if (diffMs <= 0) return 'In progress / Past';
+        const totalMins = Math.floor(diffMs / 60000);
+        const days = Math.floor(totalMins / (60 * 24));
+        const hours = Math.floor((totalMins % (60 * 24)) / 60);
+        const mins = totalMins % 60;
+        if (days > 0) return `${days}d ${hours}h left`;
+        if (hours > 0) return `${hours}h ${mins}m left`;
+        return `${mins}m left`;
+      }
+
+      function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+        toast.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg ${colors}`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 250);
+        }, 2600);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        els.confirmTitle.textContent = title;
+        els.confirmMessage.textContent = message;
+        pendingConfirmCallback = onConfirm;
+        els.confirmModal.classList.remove('hidden');
+        els.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+        pendingConfirmCallback = null;
+      }
+
+      // --- Render Stats & List ---
+      function updateStats() {
+        const total = assessments.length;
+        const upcoming = assessments.filter(a => a.status === 'Upcoming');
+        const completed = assessments.filter(a => a.status === 'Completed').length;
+
+        els.statTotal.textContent = total;
+        els.statUpcoming.textContent = upcoming.length;
+        els.statCompleted.textContent = completed;
+
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        els.statProgressText.textContent = `${pct}% finished`;
+
+        // Find soonest upcoming assessment in the future
+        const now = Date.now();
+        const futureUpcoming = upcoming
+          .map(item => ({ item, dt: getDateTimeObj(item) }))
+          .filter(x => x.dt.getTime() > now)
+          .sort((a, b) => a.dt - b.dt);
+
+        if (futureUpcoming.length > 0) {
+          const next = futureUpcoming[0];
+          els.statCountdown.textContent = formatCountdown(next.dt);
+          els.statNextTitle.textContent = `${next.item.courseCode} • ${typeLabel(next.item)} (${formatDisplayDate(next.item.date)})`;
+        } else if (upcoming.length > 0) {
+          els.statCountdown.textContent = 'Due Now';
+          els.statNextTitle.textContent = `${upcoming[0].courseCode} • ${typeLabel(upcoming[0])}`;
+        } else {
+          els.statCountdown.textContent = 'All Clear';
+          els.statNextTitle.textContent = 'No upcoming assessments';
+        }
+      }
+
+      function render() {
+        updateStats();
+
+        const query = els.searchInput.value.trim().toLowerCase();
+        const typeFilter = els.filterType.value;
+        const statusFilter = els.filterStatus.value;
+
+        const filtered = assessments
+          .filter(item => {
+            if (typeFilter !== 'All' && item.type !== typeFilter) return false;
+            if (statusFilter !== 'All' && item.status !== statusFilter) return false;
+            if (query) {
+              const hay = `${item.courseCode} ${item.courseName} ${topicLine(item)} ${typeLabel(item)} ${item.notes || ''}`.toLowerCase();
+              if (!hay.includes(query)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => getDateTimeObj(a) - getDateTimeObj(b));
+
+        if (filtered.length === 0) {
+          els.list.innerHTML = '';
+          els.emptyState.classList.remove('hidden');
+          return;
+        }
+
+        els.emptyState.classList.add('hidden');
+        els.list.innerHTML = filtered.map(item => {
+          const isCompleted = item.status === 'Completed';
+          const badgeClass = TYPE_BADGES[item.type] || TYPE_BADGES['Exam'];
+          const dt = getDateTimeObj(item);
+          const isSoon = !isCompleted && dt.getTime() > Date.now() && (dt.getTime() - Date.now()) < 3 * 24 * 60 * 60 * 1000;
+          const countdownLabel = !isCompleted ? formatCountdown(dt) : 'Completed';
+
+          return `
+            <article class="card-hover flex flex-col rounded-2xl border ${
+              isCompleted
+                ? 'border-slate-200/70 dark:border-slate-800/70 bg-slate-50/70 dark:bg-slate-900/40 opacity-80'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-sm'
+            } p-5">
+              <!-- Top badges row -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
+                    ${escapeHtml(typeLabel(item))}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs font-mono font-semibold text-slate-700 dark:text-slate-300">
+                    ${escapeHtml(item.courseCode)}
+                  </span>
+                </div>
+                <span class="text-xs font-semibold ${
+                  isCompleted
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : isSoon
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-indigo-600 dark:text-indigo-400'
+                }">
+                  ${escapeHtml(countdownLabel)}
+                </span>
+              </div>
+
+              <!-- Course & Chapter -->
+              <h3 class="text-base font-bold tracking-tight ${isCompleted ? 'line-through text-slate-500 dark:text-slate-400' : ''}">
+                ${escapeHtml(item.courseName)}
+              </h3>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                ${escapeHtml(topicLine(item))}
+              </p>
+
+              <!-- Date, Time, Duration -->
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <div class="flex items-center gap-2">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75" />
+                  </svg>
+                  <span class="font-medium">${escapeHtml(formatDisplayDate(item.date))}</span>
+                </div>
+                <div class="flex items-center gap-4">
+                  <div class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <span>${escapeHtml(formatDisplayTime(item.time))}</span>
+                  </div>
+                  ${item.duration ? `
+                  <div class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <span>${escapeHtml(item.duration)}</span>
+                  </div>` : ''}
+                </div>
+                ${item.notes ? `
+                  <div class="flex items-start gap-2 pt-0.5 text-slate-500 dark:text-slate-400">
+                    <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                    </svg>
+                    <span>${escapeHtml(item.notes)}</span>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Card Action Buttons -->
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                <button data-action="toggle" data-id="${escapeHtml(item.id)}"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    isCompleted
+                      ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                  }">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                  </svg>
+                  ${isCompleted ? 'Completed' : 'Mark Done'}
+                </button>
+
+                <div class="flex items-center gap-1">
+                  ${item.remind && !isCompleted ? `
+                  <button data-action="remind" data-id="${escapeHtml(item.id)}" title="Add reminder to Google Calendar (${escapeHtml(item.remind)} day(s) before)"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition">
+                    Remind
+                  </button>` : ''}
+                  <button data-action="share" data-id="${escapeHtml(item.id)}" title="Share on WhatsApp"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                    Share
+                  </button>
+                  <button data-action="edit" data-id="${escapeHtml(item.id)}" title="Edit"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+                    </svg>
+                  </button>
+                  <button data-action="delete" data-id="${escapeHtml(item.id)}" title="Delete"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // --- Modal Controls ---
+      function openModal(item = null) {
+        if (item) {
+          els.modalTitle.textContent = 'Edit Assessment';
+          els.fieldId.value = item.id;
+          els.fieldType.value = item.type;
+          els.fieldStatus.value = item.status;
+          els.fieldCode.value = item.courseCode;
+          els.fieldName.value = item.courseName;
+          els.fieldChapter.value = item.chapter;
+          els.fieldDate.value = item.date;
+          els.fieldTime.value = item.time;
+          els.fieldDuration.value = item.duration || '';
+          els.fieldNotes.value = item.notes || '';
+        } else {
+          els.modalTitle.textContent = 'Add Assessment';
+          els.form.reset();
+          els.fieldId.value = '';
+          els.fieldDate.value = getRelativeDate(1);
+          els.fieldTime.value = '10:00';
+          els.fieldStatus.value = 'Upcoming';
+        }
+        fieldCourse.value = COURSES.some(c => c[0] === els.fieldCode.value) ? els.fieldCode.value : '';
+        document.getElementById('fieldNumber').value = item?.number || '1';
+        document.getElementById('fieldRemind').value = item?.remind || '';
+        setChapters(String(item?.chapterNo || '').split(',').filter(Boolean));
+        // Older entries typed chapters as text ("Ch. 1-4: ..."): turn them into ticks
+        const old = item && !item.chapterNo && usesChapters(item.type) &&
+          /^ch(?:apters?|\.)?\s*(\d+(?:\s*(?:[-–,&]|and)\s*\d+)*)\s*(?::\s*(.*))?$/i.exec(item.chapter);
+        if (old) {
+          const nums = old[1].split(/\s*(?:,|&|and)\s*/i).flatMap(part => {
+            const [a, b = a] = part.split(/\s*[-–]\s*/).map(Number);
+            return a >= 1 && b <= 50 && a <= b ? Array.from({ length: b - a + 1 }, (_, k) => a + k) : [NaN];
+          });
+          if (nums.every(Number.isInteger)) {
+            setChapters(nums.map(String));
+            els.fieldChapter.value = old[2] || '';
+          }
+        }
+        syncTimeLabel();
+        els.modal.classList.remove('hidden');
+        els.modal.classList.add('flex');
+        fieldCourse.focus();
+      }
+
+      function closeModal() {
+        els.modal.classList.add('hidden');
+        els.modal.classList.remove('flex');
+      }
+
+      // --- Event Handlers ---
+      els.form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = els.fieldType.value;
+        const ticked = usesChapters(type) ? getChapters() : [];
+        // Quiz and class test need a tick; exams accept a tick or a typed topic
+        if (usesChapters(type) && !ticked.length && (isNumbered(type) || !els.fieldChapter.value.trim())) {
+          showToast('Tick at least one chapter.', 'error');
+          chapterGrid.querySelector('input').focus();
+          return;
+        }
+        const id = els.fieldId.value;
+        const payload = {
+          id: id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+          type: els.fieldType.value,
+          status: els.fieldStatus.value,
+          courseCode: els.fieldCode.value.trim().toUpperCase(),
+          courseName: els.fieldName.value.trim(),
+          chapter: els.fieldChapter.value.trim(),
+          date: els.fieldDate.value,
+          time: els.fieldTime.value,
+          duration: els.fieldDuration.value.trim(),
+          notes: els.fieldNotes.value.trim(),
+          remind: document.getElementById('fieldRemind').value,
+          chapterNo: ticked.join(','),
+          number: isNumbered(els.fieldType.value) ? document.getElementById('fieldNumber').value : ''
+        };
+
+        // Open Calendar only when the reminder is new or its details changed, to avoid duplicates
+        const old = assessments.find(a => a.id === id);
+        const changed = !old || ['remind', 'date', 'time'].some(k => (old[k] || '') !== payload[k]);
+
+        if (id) {
+          const idx = assessments.findIndex(a => a.id === id);
+          if (idx !== -1) assessments[idx] = payload;
+          showToast('Assessment updated.');
+        } else {
+          assessments.push(payload);
+          showToast('Assessment added.');
+        }
+
+        saveAssessments();
+        render();
+        closeModal();
+        if (payload.remind && payload.status === 'Upcoming' && changed) openCalendar(payload);
+      });
+
+      els.list.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const item = assessments.find(a => a.id === id);
+        if (!item) return;
+
+        if (action === 'toggle') {
+          item.status = item.status === 'Completed' ? 'Upcoming' : 'Completed';
+          saveAssessments();
+          render();
+          showToast(item.status === 'Completed' ? 'Marked as completed.' : 'Marked as upcoming.');
+        } else if (action === 'remind') {
+          openCalendar(item);
+        } else if (action === 'share') {
+          openShare([item]);
+        } else if (action === 'edit') {
+          openModal(item);
+        } else if (action === 'delete') {
+          openConfirm(
+            'Delete Assessment',
+            `Remove "${item.courseCode} (${typeLabel(item)})" from your schedule?`,
+            () => {
+              assessments = assessments.filter(a => a.id !== id);
+              saveAssessments();
+              render();
+              showToast('Assessment deleted.');
+            }
+          );
+        }
+      });
+
+      // Export JSON
+      els.exportJsonBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(assessments, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `unitrack-backup-${getRelativeDate(0)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported as JSON.');
+      });
+
+      // Import JSON
+      els.importJsonInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (!Array.isArray(data)) throw new Error('Invalid format');
+            assessments = data.filter(item => item && item.courseCode && item.courseName && item.date);
+            saveAssessments();
+            render();
+            showToast(`Imported ${assessments.length} assessments.`);
+          } catch (err) {
+            showToast('Invalid JSON backup file.', 'error');
+          } finally {
+            els.importJsonInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset / Clear Demo
+      els.resetDemoBtn.addEventListener('click', () => {
+        openConfirm(
+          'Reset to Empty List?',
+          'This will clear all current assessments (including demo items) from local storage.',
+          () => {
+            assessments = [];
+            saveAssessments();
+            render();
+            showToast('All assessments cleared.');
+          }
+        );
+      });
+
+      // Bindings
+      els.themeToggle.addEventListener('click', toggleTheme);
+      els.openAddBtn.addEventListener('click', () => openModal(null));
+      els.emptyAddBtn.addEventListener('click', () => openModal(null));
+      els.closeModalBtn.addEventListener('click', closeModal);
+      els.cancelModalBtn.addEventListener('click', closeModal);
+      els.searchInput.addEventListener('input', render);
+      els.filterType.addEventListener('change', render);
+      els.filterStatus.addEventListener('change', render);
+
+      els.confirmCancelBtn.addEventListener('click', closeConfirm);
+      els.confirmOkBtn.addEventListener('click', () => {
+        if (pendingConfirmCallback) pendingConfirmCallback();
+        closeConfirm();
+      });
+
+      // Close modals on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+          closeConfirm();
+        }
+      });
+
+      // Close modals when clicking backdrop
+      els.modal.addEventListener('click', (e) => {
+        if (e.target === els.modal) closeModal();
+      });
+      els.confirmModal.addEventListener('click', (e) => {
+        if (e.target === els.confirmModal) closeConfirm();
+      });
+
+      // --- Course list (from BBA Course Offer, Spring 2027) ---
+      const COURSES = [["ENG 1011", "English I", "Core & GED"], ["ENG 1013", "English II", "Core & GED"], ["BDS 1201", "History of the Emergence of Bangladesh", "Core & GED"], ["BUS 1102", "Introduction to Business", "Core & GED"], ["BMT 1103", "Business Mathematics I", "Core & GED"], ["ACN 1205", "Financial Accounting I", "Core & GED"], ["CST 1206", "Computer Applications", "Core & GED"], ["MGT 1307", "Principles of Management", "Core & GED"], ["BST 1308", "Business Statistics I", "Core & GED"], ["ACN 1309", "Financial Accounting II", "Core & GED"], ["SOC 1105", "Sociology and Psychology", "Core & GED"], ["ECN 2111", "Microeconomics", "Core & GED"], ["BUS 2112", "Business Communication", "Core & GED"], ["BMT 2113", "Business Mathematics II", "Core & GED"], ["ECN 2214", "Macroeconomics", "Core & GED"], ["ACN 2215", "Management Accounting", "Core & GED"], ["BST 2216", "Business Statistics II", "Core & GED"], ["MIS 2218", "Advanced Computer Applications in Business", "Core & GED"], ["MGT 2318", "Organizational Behavior", "Core & GED"], ["FIN 2319", "Principles of Finance", "Core & GED"], ["MKT 2320", "Introduction to Marketing", "Core & GED"], ["IBS 3121", "International Business", "Core & GED"], ["MGT 3122", "Human Resource Management", "Core & GED"], ["FIN 3123", "Managerial Finance", "Core & GED"], ["MGT 3224", "Production & Operations Management", "Core & GED"], ["MGT 3225", "E-Business", "Core & GED"], ["MKT 3336", "Marketing Management", "Core & GED"], ["LAW 4151", "Business Law", "Core & GED"], ["MGT 4356", "Strategic Management", "Core & GED"], ["CST 2321", "Business Analytics", "Core & GED"], ["BUS 4201", "Employability and Entrepreneurial Success", "Core & GED"], ["ACN 4135", "Taxation", "Core & GED"], ["BUS 3339", "Business Research Methodology", "Core & GED"], ["MGT 3342", "Business Ethics", "Major & Elective"], ["MKT 4203", "Integrated Communication", "Major & Elective"], ["MKT 4102", "Services Marketing", "Major & Elective"], ["MKT 4311", "Brand Management", "Major & Elective"], ["MKT 4308", "Supply Chain Management", "Major & Elective"], ["SCM 4101", "Introduction to Supply Chain Management", "Major & Elective"], ["MKT 4314", "Marketing Analytics", "Major & Elective"], ["FIN 4117", "Corporate Finance", "Major & Elective"], ["FIN 4218", "Financial Statement Analysis", "Major & Elective"], ["FIN 4331", "Financial Modeling", "Major & Elective"], ["FIN 4322", "International Financial Management", "Major & Elective"], ["HRM 4152", "Compensation Management", "Major & Elective"], ["HRM 4269", "Learning and Development Management (Equivalent to Training and Development Management)", "Major & Elective"], ["HRM 4358", "Performance Appraisal and Management", "Major & Elective"], ["HRM 4368", "Human Resources Analytics", "Major & Elective"], ["ACN 4342", "Accounting Information Systems", "Major & Elective"], ["ACN 4136", "Advanced Financial Accounting I", "Major & Elective"], ["ACN 4238", "Advanced Financial Accounting II", "Major & Elective"], ["ACN 4344", "Advanced Management Accounting", "Major & Elective"], ["ACN 4350", "Sustainability Accounting: Theory and Practice", "Major & Elective"], ["SCM 4103", "Global Sourcing and Procurement", "Major & Elective"], ["SCM 4102", "Logistics Management", "Major & Elective"], ["BSA 4101", "Business Database System Development", "Major & Elective"], ["BSA 4401", "Business Analytics Capstone", "Major & Elective"], ["BSA 4316", "Big Data Analytics and Data Visualization", "Major & Elective"]];
+      const fieldCourse = document.getElementById('fieldCourse');
+      ['Core & GED', 'Major & Elective'].forEach(group => {
+        const og = document.createElement('optgroup');
+        og.label = group;
+        COURSES.filter(c => c[2] === group).forEach(c => og.appendChild(new Option(`${c[0]} - ${c[1]}`, c[0])));
+        fieldCourse.appendChild(og);
+      });
+      fieldCourse.addEventListener('change', () => {
+        const c = COURSES.find(x => x[0] === fieldCourse.value);
+        if (!c) return;
+        els.fieldCode.value = c[0];
+        els.fieldName.value = c[1];
+      });
+      // Typing a known code also fills the name
+      els.fieldCode.addEventListener('input', () => {
+        const key = els.fieldCode.value.replace(/\s+/g, '').toUpperCase();
+        const c = COURSES.find(x => x[0].replace(' ', '') === key);
+        fieldCourse.value = c ? c[0] : '';
+        if (c) els.fieldName.value = c[1];
+      });
+
+      // --- Google Calendar reminder (opens a pre-filled event, N days before) ---
+      function reminderDate(item) {
+        const d = getDateTimeObj(item);
+        d.setDate(d.getDate() - Number(item.remind));
+        return d;
+      }
+
+      function openCalendar(item) {
+        const start = reminderDate(item);
+        if (start.getTime() <= Date.now()) {
+          return showToast('That reminder time has passed. Choose fewer days.', 'error');
+        }
+        const stamp = d => {
+          const p = n => String(n).padStart(2, '0');
+          return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+        };
+        const days = Number(item.remind);
+        const params = new URLSearchParams({
+          action: 'TEMPLATE',
+          text: `Reminder: ${typeLabel(item)} ${item.courseCode} in ${days} day${days > 1 ? 's' : ''}`,
+          dates: `${stamp(start)}/${stamp(new Date(start.getTime() + 30 * 60000))}`,
+          ctz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          details: [
+            `${typeLabel(item)}: ${item.courseCode} - ${item.courseName}`,
+            `Topic: ${topicLine(item)}`,
+            `When: ${formatDisplayDate(item.date)}, ${formatDisplayTime(item.time)}`,
+            item.notes ? `Notes: ${item.notes}` : ''
+          ].filter(Boolean).join('\n')
+        });
+        window.open(`https://calendar.google.com/calendar/render?${params}`, '_blank', 'noopener');
+      }
+
+      const isNumbered = type => type === 'Quiz' || type === 'Class Test';
+      const typeLabel = a => isNumbered(a.type) && a.number ? `${a.type} ${a.number}` : a.type;
+
+      const usesChapters = type => ['Quiz', 'Class Test', 'Exam', 'Midterm', 'Final'].includes(type);
+
+      // Calendar-style chapter picker: each box is a tickable chapter
+      const chapterGrid = document.getElementById('chapterGrid');
+      const moreBtn = document.getElementById('moreChaptersBtn');
+      for (let n = 1; n <= 50; n++) {
+        const label = document.createElement('label');
+        label.className = 'cursor-pointer' + (n > 28 ? ' hidden' : '');
+        label.innerHTML = `<input type="checkbox" value="${n}" aria-label="Chapter ${n}" class="peer sr-only" />
+          <span class="relative flex h-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold peer-checked:bg-indigo-600 peer-checked:border-indigo-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-400 peer-checked:after:content-['✓'] after:absolute after:top-0 after:right-1 after:text-[10px]">${n}</span>`;
+        chapterGrid.appendChild(label);
+      }
+      const chapterBoxes = [...chapterGrid.querySelectorAll('input')];
+      const getChapters = () => chapterBoxes.filter(b => b.checked).map(b => b.value);
+
+      function showAllChapters(all) {
+        chapterBoxes.forEach((b, i) => b.parentElement.classList.toggle('hidden', !all && i >= 28));
+        moreBtn.textContent = all ? 'Show fewer' : 'Show chapters 29–50';
+      }
+      function updateChapterSummary() {
+        const picked = getChapters();
+        document.getElementById('chapterSummary').textContent = picked.length
+          ? `Ticked: Ch. ${picked.join(', ')}` : 'No chapter ticked';
+      }
+      function setChapters(values) {
+        chapterBoxes.forEach(b => { b.checked = values.includes(b.value); });
+        showAllChapters(values.some(v => Number(v) > 28));
+        updateChapterSummary();
+      }
+      chapterGrid.addEventListener('change', updateChapterSummary);
+      moreBtn.addEventListener('click', () => showAllChapters(moreBtn.textContent !== 'Show fewer'));
+      const topicLine = a => [a.chapterNo ? `Ch. ${String(a.chapterNo).split(',').join(', ')}` : '', a.chapter].filter(Boolean).join(': ');
+
+      function syncTimeLabel() {
+        const type = els.fieldType.value;
+        document.getElementById('numberWrap').classList.toggle('hidden', !isNumbered(type));
+        document.getElementById('numberLabel').textContent = `${type} No.`;
+
+        // Types with chapters get the tick grid; the typed topic is then optional
+        const chapters = usesChapters(type);
+        document.getElementById('chapterWrap').classList.toggle('hidden', !chapters);
+        els.fieldChapter.required = !chapters;
+        els.fieldChapter.placeholder = chapters ? 'e.g., Supply & Demand' : 'e.g., project title';
+        document.getElementById('topicLabel').textContent = chapters ? 'Topic (optional)' : 'Chapter / Topic *';
+        const deadline = ['Assignment', 'Term Project'].includes(els.fieldType.value);
+        document.getElementById('timeLabel').textContent = deadline ? 'Due Time' : 'Start Time';
+      }
+      els.fieldType.addEventListener('change', syncTimeLabel);
+
+      // --- WhatsApp sharing ---
+      const LOGO_KEY = 'unitrack_logo_v1';
+      const share = {
+        modal: document.getElementById('shareModal'),
+        preview: document.getElementById('sharePreview'),
+        text: document.getElementById('shareText'),
+        items: [], blob: null, job: 0
+      };
+
+      const shortDate = s => new Date(`${s}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      const whenLine = a => [shortDate(a.date), formatDisplayTime(a.time), a.duration].filter(Boolean).join(' • ');
+
+      function buildText(items) {
+        const body = items.map(a => [
+          `*${typeLabel(a)}: ${a.courseCode}*`,
+          a.courseName,
+          topicLine(a) ? `📖 ${topicLine(a)}` : '',
+          `🗓️ ${whenLine(a)}`,
+          a.notes ? `📍 ${a.notes}` : ''
+        ].filter(Boolean).join('\n'));
+        return body.join('\n\n');
+      }
+
+      function loadImage(src) {
+        return new Promise(resolve => {
+          if (!src) return resolve(null);
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      // Uses the uploaded logo, else a uiu-logo.png placed next to this page
+      async function getLogo() {
+        let saved = null;
+        try { saved = localStorage.getItem(LOGO_KEY); } catch (e) {}
+        if (saved) return loadImage(saved);
+        try {
+          const res = await fetch('uiu-logo.png');
+          if (res.ok) return await loadImage(URL.createObjectURL(await res.blob()));
+        } catch (e) {}
+        return null;
+      }
+
+      function wrap(ctx, text, maxWidth) {
+        const lines = [];
+        let line = '';
+        for (const word of String(text).split(/\s+/)) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width <= maxWidth) { line = test; continue; }
+          if (line) lines.push(line);
+          line = '';
+          for (const ch of word) {
+            if (ctx.measureText(line + ch).width > maxWidth) { lines.push(line); line = ''; }
+            line += ch;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      async function drawImage(items) {
+        try { await Promise.all([400, 600, 800].map(w => document.fonts.load(`${w} 32px Inter`))); } catch (e) {}
+        const logo = await getLogo();
+        const W = 1080, PAD = 56, INNER = W - PAD * 2 - 72;
+        const shown = items.slice(0, 8);
+        const m = document.createElement('canvas').getContext('2d');
+        const font = (w, s) => `${w} ${s}px Inter, system-ui, sans-serif`;
+
+        const cards = shown.map(a => {
+          const rows = [];
+          const add = (text, weight, size, color, gap = 0) => {
+            m.font = font(weight, size);
+            wrap(m, text, INNER).forEach((t, i) => rows.push({ t, weight, size, color, gap: i ? 0 : gap }));
+          };
+          add(`${typeLabel(a).toUpperCase()}  •  ${a.courseCode}`, 800, 28, '#db2777');
+          add(a.courseName, 800, 40, '#0f172a', 8);
+          add(topicLine(a), 400, 30, '#475569', 6);
+          add(whenLine(a), 600, 30, '#0f172a', 16);
+          if (a.notes) add(a.notes, 400, 28, '#64748b', 6);
+          const height = 60 + rows.reduce((n, r) => n + r.size * 1.35 + r.gap, 0);
+          return { rows, height };
+        });
+
+        const HEADER = 230, more = items.length - shown.length;
+        const H = Math.ceil(HEADER + cards.reduce((n, c) => n + c.height + 24, 0) + (more ? 60 : 0) + 90);
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+        let x = PAD;
+        if (logo) {
+          const scale = Math.min(150 / logo.width, 130 / logo.height);
+          const lw = logo.width * scale, lh = logo.height * scale;
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(PAD, 50, lw + 24, lh + 24);
+          ctx.drawImage(logo, PAD + 12, 62, lw, lh);
+          x = PAD + lw + 56;
+        }
+        ctx.fillStyle = '#0f172a'; ctx.font = font(800, 46);
+        ctx.fillText('Reminder', x, 68);
+        ctx.fillStyle = '#475569'; ctx.font = font(600, 28);
+        ctx.fillText('United International University', x, 134);
+
+        let y = HEADER;
+        cards.forEach(c => {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(PAD, y, W - PAD * 2, c.height);
+          ctx.fillStyle = '#22d3ee';
+          ctx.fillRect(PAD, y, 10, c.height);
+          let ty = y + 30;
+          c.rows.forEach(r => {
+            ty += r.gap;
+            ctx.font = font(r.weight, r.size); ctx.fillStyle = r.color;
+            ctx.fillText(r.t, PAD + 40, ty);
+            ty += r.size * 1.35;
+          });
+          y += c.height + 24;
+        });
+        ctx.fillStyle = '#475569'; ctx.font = font(600, 28);
+        if (more) { ctx.fillText(`+ ${more} more (see the text message)`, PAD, y); y += 60; }
+        ctx.font = font(400, 24);
+        ctx.fillText('Made with UniTrack', PAD, y + 20);
+
+        return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      }
+
+      async function refreshImage() {
+        const job = ++share.job;
+        share.blob = null;
+        share.preview.removeAttribute('src');
+        const blob = await drawImage(share.items);
+        if (job !== share.job || !blob) return;
+        share.blob = blob;
+        share.preview.src = URL.createObjectURL(blob);
+      }
+
+      function openShare(items) {
+        if (!items.length) return showToast('Nothing to share.', 'error');
+        share.items = items;
+        share.text.value = buildText(items);
+        share.modal.classList.remove('hidden');
+        share.modal.classList.add('flex');
+        refreshImage();
+      }
+
+      function closeShare() {
+        share.modal.classList.add('hidden');
+        share.modal.classList.remove('flex');
+      }
+
+      function downloadImage() {
+        if (!share.blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(share.blob);
+        a.download = 'unitrack-reminder.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      document.getElementById('shareImageBtn').addEventListener('click', async () => {
+        if (!share.blob) return;
+        const file = new File([share.blob], 'unitrack-reminder.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); }
+          catch (e) { if (e.name !== 'AbortError') showToast('Could not share. Use Download image.', 'error'); }
+        } else {
+          downloadImage();
+          showToast('Image downloaded. Attach it in WhatsApp.');
+        }
+      });
+      document.getElementById('downloadImageBtn').addEventListener('click', downloadImage);
+      document.getElementById('sendTextBtn').addEventListener('click', () => {
+        window.open(`https://wa.me/?text=${encodeURIComponent(share.text.value)}`, '_blank', 'noopener');
+      });
+      document.getElementById('copyTextBtn').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(share.text.value); showToast('Text copied.'); }
+        catch (e) { share.text.select(); showToast('Select and copy the text.', 'error'); }
+      });
+      document.getElementById('logoInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = await loadImage(url);
+        if (img) {
+          const scale = Math.min(1, 400 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          try { localStorage.setItem(LOGO_KEY, c.toDataURL('image/png')); refreshImage(); }
+          catch (err) { showToast('Could not save the logo.', 'error'); }
+        } else {
+          showToast('That file is not an image.', 'error');
+        }
+        URL.revokeObjectURL(url);
+        e.target.value = '';
+      });
+      document.getElementById('shareCloseBtn').addEventListener('click', closeShare);
+      share.modal.addEventListener('click', e => { if (e.target === share.modal) closeShare(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
+
+      // Initial Boot
+      initTheme();
+      loadAssessments();
+      render();
+
+      // Refresh countdown every 60 seconds
+      setInterval(updateStats, 60000);
+    })();
+  </script>
+</body>
+</html>
